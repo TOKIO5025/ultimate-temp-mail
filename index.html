@@ -155,7 +155,7 @@ header{text-align:center;margin-bottom:24px}
 <div class="toast" id="toast"></div>
 
 <script>
-const API='https://api.mail.tm',SU='utm_users_v2',SS='utm_session_v2',SR='utm_reset_v2';
+const API='/api',SU='utm_users_v2',SS='utm_session_v2',SR='utm_reset_v2';
 let currentUser=null,token=null,accountId=null,address=null,domains=[],messages=[],seenIds=new Set(),pollInterval=null;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
 function showError(m){const e=document.getElementById('formError');e.textContent=m;e.style.display='block';document.getElementById('formSuccess').style.display='none'}
