@@ -8,11 +8,16 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    let path = req.query.p || '/domains';
-    if (typeof path !== 'string') path = '/' + path.join('/');
+    let path = '/domains';
+    if (req.query && req.query.p) {
+      path = String(req.query.p);
+    } else if (req.url) {
+      try {
+        const u = new URL(req.url, 'http://x');
+        if (u.searchParams.get('p')) path = u.searchParams.get('p');
+      } catch (e) {}
+    }
     if (!path.startsWith('/')) path = '/' + path;
-
-    // block weird paths
     if (path.includes('..')) {
       return res.status(400).json({ message: 'Invalid path' });
     }
@@ -22,14 +27,14 @@ module.exports = async function handler(req, res) {
     const headers = {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      'User-Agent': 'Mozilla/5.0 UltimateTempMailProxy',
+      'User-Agent': 'UltimateTempMail/1.0',
     };
-    if (req.headers.authorization) {
+    if (req.headers && req.headers.authorization) {
       headers.Authorization = req.headers.authorization;
     }
 
-    const opts = { method: req.method, headers };
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const opts = { method: req.method || 'GET', headers };
+    if (opts.method !== 'GET' && opts.method !== 'HEAD') {
       if (req.body) {
         opts.body =
           typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
@@ -42,6 +47,7 @@ module.exports = async function handler(req, res) {
     res.status(upstream.status);
     const ct = upstream.headers.get('content-type');
     if (ct) res.setHeader('Content-Type', ct);
+    else res.setHeader('Content-Type', 'application/json');
     return res.send(text);
   } catch (err) {
     return res.status(502).json({
