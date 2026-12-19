@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="container">
-<header><div class="logo">ULTIMATE<span>_TEMP</span></div><div class="sub">Correo temporal · Proxy + multi proveedor</div></header>
+<header><div class="logo">ULTIMATE<span>_TEMP</span></div><div class="sub">MeowMail · Guerrilla · Mail.tm</div></header>
 
 <div id="authSection"><div class="card">
 <div class="tabs"><div class="tab on" data-tab="login" onclick="switchAuthTab('login')">Iniciar sesión</div><div class="tab" data-tab="register" onclick="switchAuthTab('register')">Registrarse</div></div>
@@ -27,6 +27,7 @@
 <div class="ubar">
 <span id="userName">Usuario</span>
 <select id="providerSelect" onchange="switchProvider()" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text)">
+<option value="meowmail">MeowMail ★</option>
 <option value="guerrilla">GuerrillaMail</option>
 <option value="mailtm">Mail.tm</option>
 </select>
@@ -62,16 +63,16 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const SU='utm_users_v4',SS='utm_session_v4',SR='utm_reset_v4';
+const SU='utm_users_v5',SS='utm_session_v5',SR='utm_reset_v5';
 const GM_DOMAINS=['sharklasers.com','grr.la','guerrillamail.info','guerrillamail.biz','guerrillamail.com','guerrillamail.de','guerrillamail.net','guerrillamail.org','pokemail.net','spam4.me'];
-let currentUser=null,provider='guerrilla',token=null,accountId=null,address=null,domains=[],messages=[],seenIds=new Set(),pollInterval=null;
+let currentUser=null,provider='meowmail',token=null,accountId=null,address=null,domains=[],messages=[],seenIds=new Set(),pollInterval=null;
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
 function showError(m){const e=document.getElementById('formError');e.textContent=m;e.style.display='block';document.getElementById('formSuccess').style.display='none'}
 function showSuccess(m){const e=document.getElementById('formSuccess');e.textContent=m;e.style.display='block';document.getElementById('formError').style.display='none'}
 function clearFormMsg(){document.getElementById('formError').style.display='none';document.getElementById('formSuccess').style.display='none'}
 function rand(n){n=n||10;const c='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
-function hashPass(p){let h=0,s=p+'_utm_salt_v4';for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0}return 'h'+Math.abs(h).toString(36)+btoa(unescape(encodeURIComponent(p))).slice(0,12)}
+function hashPass(p){let h=0,s=p+'_utm_salt_v5';for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0}return 'h'+Math.abs(h).toString(36)+btoa(unescape(encodeURIComponent(p))).slice(0,12)}
 function getUsers(){try{return JSON.parse(localStorage.getItem(SU)||'[]')}catch(e){return[]}}
 function saveUsers(u){localStorage.setItem(SU,JSON.stringify(u))}
 function extractOTP(t){if(!t)return null;const ps=[/\b(\d{6})\b/,/code[:\s]+(\d{4,8})/i,/otp[:\s]+(\d{4,8})/i,/código[:\s]+(\d{4,8})/i,/\b(\d{4,8})\b/];for(const p of ps){const m=t.match(p);if(m)return m[1]}return null}
@@ -80,39 +81,80 @@ function esc(s){if(!s)return'';return String(s).replace(/&/g,'&').replace(/</g,'
 function mailKey(){return 'utm_mail_'+provider+'_'+((currentUser&&currentUser.email)||'guest')}
 
 function switchAuthTab(tab){clearFormMsg();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));document.querySelectorAll('.as').forEach(s=>s.classList.remove('active'));const map={login:'screenLogin',register:'screenRegister',forgot:'screenForgot',reset:'screenReset'};document.getElementById(map[tab]||'screenLogin').classList.add('active');if(tab==='forgot'||tab==='reset')document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'))}
-function doRegister(){clearFormMsg();const name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim().toLowerCase(),pass=document.getElementById('regPassword').value,pass2=document.getElementById('regPassword2').value;if(!name||name.length<2)return showError('Nombre inválido');if(!email||email.indexOf('@')===-1)return showError('Correo no válido');if(pass.length<6)return showError('Mínimo 6 caracteres');if(pass!==pass2)return showError('No coinciden');const users=getUsers();if(users.find(u=>u.email===email))return showError('Ya registrado');users.push({id:rand(12),name,email,pass:hashPass(pass),created:Date.now()});saveUsers(users);showSuccess('Cuenta creada. Ya puedes entrar.');setTimeout(()=>switchAuthTab('login'),1200)}
+function doRegister(){clearFormMsg();const name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim().toLowerCase(),pass=document.getElementById('regPassword').value,pass2=document.getElementById('regPassword2').value;if(!name||name.length<2)return showError('Nombre inválido');if(!email||email.indexOf('@')===-1)return showError('Correo no válido');if(pass.length<6)return showError('Mínimo 6 caracteres');if(pass!==pass2)return showError('No coinciden');const users=getUsers();if(users.find(u=>u.email===email))return showError('Ya registrado');users.push({id:rand(12),name,email,pass:hashPass(pass),created:Date.now()});saveUsers(users);showSuccess('Cuenta creada.');setTimeout(()=>switchAuthTab('login'),1200)}
 function doLogin(){clearFormMsg();const email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPassword').value;if(!email||!pass)return showError('Completa los campos');const user=getUsers().find(u=>u.email===email&&u.pass===hashPass(pass));if(!user)return showError('Correo o contraseña incorrectos');currentUser=user;localStorage.setItem(SS,JSON.stringify({email:user.email,ts:Date.now()}));enterApp()}
 function doForgot(){clearFormMsg();const email=document.getElementById('forgotEmail').value.trim().toLowerCase();if(!email)return showError('Escribe tu correo');if(!getUsers().find(u=>u.email===email))return showError('No existe esa cuenta');const code=String(Math.floor(100000+Math.random()*900000));localStorage.setItem(SR,JSON.stringify({email,code,exp:Date.now()+15*60*1000}));showSuccess('Tu código es: '+code+' (15 min).');setTimeout(()=>switchAuthTab('reset'),1500)}
 function doReset(){clearFormMsg();const code=document.getElementById('resetCode').value.trim(),pass=document.getElementById('resetPassword').value,pass2=document.getElementById('resetPassword2').value;if(!code)return showError('Escribe el código');if(pass.length<6)return showError('Mínimo 6 caracteres');if(pass!==pass2)return showError('No coinciden');let data;try{data=JSON.parse(localStorage.getItem(SR)||'{}')}catch(e){data={}}if(!data.code||data.code!==code)return showError('Código incorrecto');if(Date.now()>data.exp)return showError('Código expirado');const users=getUsers(),idx=users.findIndex(u=>u.email===data.email);if(idx===-1)return showError('Usuario no encontrado');users[idx].pass=hashPass(pass);saveUsers(users);localStorage.removeItem(SR);showSuccess('Contraseña actualizada.');setTimeout(()=>switchAuthTab('login'),1200)}
 function doLogout(){currentUser=null;localStorage.removeItem(SS);stopPolling();token=null;address=null;document.getElementById('appSection').classList.add('hidden');document.getElementById('authSection').classList.remove('hidden');switchAuthTab('login')}
-function enterApp(){document.getElementById('authSection').classList.add('hidden');document.getElementById('appSection').classList.remove('hidden');document.getElementById('userName').textContent=currentUser.name||currentUser.email;provider=document.getElementById('providerSelect').value||'guerrilla';restoreOrCreateMail()}
+function enterApp(){document.getElementById('authSection').classList.add('hidden');document.getElementById('appSection').classList.remove('hidden');document.getElementById('userName').textContent=currentUser.name||currentUser.email;provider=document.getElementById('providerSelect').value||'meowmail';restoreOrCreateMail()}
 function switchProvider(){provider=document.getElementById('providerSelect').value;stopPolling();token=null;address=null;messages=[];seenIds.clear();document.getElementById('emailAddress').textContent='Generando...';restoreOrCreateMail()}
 
-/* Mail.tm VIA Vercel proxy /api/mail (evita CORS) */
+/* ===== MeowMail (el que te funcionó en Crunchyroll) ===== */
+async function meowApi(method,path,body){
+  const opts={method,headers:{'Content-Type':'application/json','Accept':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  const res=await fetch('https://api.meowmail.in/api/v1'+path,opts);
+  const data=await res.json().catch(()=>null);
+  if(!res.ok)throw new Error((data&&(data.message||data.error))||('Error '+res.status));
+  return data;
+}
+async function meowLoadDomains(){
+  try{
+    const data=await meowApi('GET','/domains');
+    const list=(data&&data.data)||[];
+    domains=[];
+    for(const item of list){
+      if(item&&item.domain){
+        domains.push(item.domain);
+        if(item.random_subdomains)domains.push(rand(4)+'.'+item.domain);
+      }
+    }
+  }catch(e){domains=[]}
+  if(!domains.length)domains=['meowmail.in','catpost.site','manjario.space','meowmail.website'];
+  document.getElementById('domainSelect').innerHTML=domains.map(d=>'<option value="'+d+'">@'+d+'</option>').join('');
+  document.getElementById('domainBadge').textContent=domains[0];
+}
+async function meowCreate(localPart){
+  await meowLoadDomains();
+  const payload={domain:domains[Math.floor(Math.random()*domains.length)]};
+  if(localPart)payload.local_part=localPart;
+  const r=await meowApi('POST','/inboxes',payload);
+  const data=r.data||r;
+  if(!data.address)throw new Error('Respuesta inesperada de MeowMail');
+  address=data.address;
+  token=address;
+  accountId=address;
+  localStorage.setItem(mailKey(),JSON.stringify({provider:'meowmail',address,token,accountId,created:Date.now()}));
+  updateMailUI();startPolling();toast('✅ Correo creado (MeowMail)');
+}
+async function meowList(){
+  const r=await meowApi('GET','/inboxes/'+encodeURIComponent(address)+'/emails');
+  const list=(r&&r.data)||[];
+  return list.map(m=>({id:m.id,from:m.sender||m.mailed_by||'?',subject:m.subject,createdAt:m.received_at||'',seen:false,intro:''}));
+}
+async function meowFull(id){
+  const r=await meowApi('GET','/emails/'+encodeURIComponent(id));
+  const d=(r&&r.data)||r;
+  return{id:d.id||id,from:d.sender||d.mailed_by||'?',subject:d.subject,createdAt:d.received_at||'',text:d.text_body||'',html:d.html_body||''};
+}
+
+/* ===== Mail.tm via proxy ===== */
 async function mailtmApi(method,path,body,auth){
   const opts={method,headers:{'Content-Type':'application/json','Accept':'application/json'}};
   if(auth&&token)opts.headers.Authorization='Bearer '+token;
   if(body)opts.body=JSON.stringify(body);
-  const url='/api/mail?p='+encodeURIComponent(path);
-  const res=await fetch(url,opts);
+  const res=await fetch('/api/mail?p='+encodeURIComponent(path),opts);
   if(res.status===204)return null;
   const data=await res.json().catch(()=>null);
-  if(!res.ok){
-    const msg=(data&&(data.detail||data.message||data['hydra:description']))||('Error '+res.status);
-    throw new Error(msg);
-  }
+  if(!res.ok)throw new Error((data&&(data.detail||data.message))||('Error '+res.status));
   return data;
 }
 function parseDomains(data){
   let list=[];
   if(Array.isArray(data))list=data;
   else if(data&&Array.isArray(data['hydra:member']))list=data['hydra:member'];
-  else if(data&&Array.isArray(data.member))list=data.member;
   const out=[];
-  for(const d of list){
-    if(d&&typeof d.domain==='string'&&d.domain)out.push(d.domain);
-    else if(typeof d==='string')out.push(d);
-  }
+  for(const d of list){if(d&&typeof d.domain==='string')out.push(d.domain);else if(typeof d==='string')out.push(d)}
   return out;
 }
 async function mailtmLoadDomains(){
@@ -129,8 +171,7 @@ async function mailtmCreate(localPart){
   const email=local+'@'+domain;
   const password=rand(20);
   const acc=await mailtmApi('POST','/accounts',{address:email,password:password},false);
-  accountId=acc.id;
-  address=acc.address||email;
+  accountId=acc.id;address=acc.address||email;
   const td=await mailtmApi('POST','/token',{address:address,password:password},false);
   token=td.token;
   localStorage.setItem(mailKey(),JSON.stringify({provider:'mailtm',address,token,accountId,password,created:Date.now()}));
@@ -139,7 +180,7 @@ async function mailtmCreate(localPart){
 async function mailtmList(){const data=await mailtmApi('GET','/messages?page=1');return data['hydra:member']||data||[]}
 async function mailtmFull(id){return mailtmApi('GET','/messages/'+id)}
 
-/* GuerrillaMail directo (CORS abierto) */
+/* ===== GuerrillaMail ===== */
 async function gmGet(f,extra){
   let url='https://api.guerrillamail.com/ajax.php?f='+encodeURIComponent(f);
   if(extra)url+='&'+extra;
@@ -154,25 +195,22 @@ async function gmCreate(localPart){
   document.getElementById('domainSelect').innerHTML=domains.map(d=>'<option value="'+d+'">@'+d+'</option>').join('');
   let r=await gmGet('get_email_address');
   if(!r.sid_token)throw new Error('No se pudo iniciar GuerrillaMail');
-  token=r.sid_token;
-  let canonical=r.email_addr||'';
+  token=r.sid_token;let canonical=r.email_addr||'';
   if(localPart){
     const r2=await gmGet('set_email_user','email_user='+encodeURIComponent(localPart)+'&sid_token='+encodeURIComponent(token));
-    if(!r2.email_addr)throw new Error('No se pudo poner nombre personalizado');
+    if(!r2.email_addr)throw new Error('No se pudo poner nombre');
     canonical=r2.email_addr;token=r2.sid_token||token;
   }
   const local=canonical.split('@')[0];
   const dom=domains[Math.floor(Math.random()*domains.length)];
-  address=local+'@'+dom;
-  accountId=token;
+  address=local+'@'+dom;accountId=token;
   document.getElementById('domainBadge').textContent=dom;
   localStorage.setItem(mailKey(),JSON.stringify({provider:'guerrilla',address,token,accountId,created:Date.now()}));
   updateMailUI();startPolling();toast('✅ Correo creado (GuerrillaMail)');
 }
 async function gmList(){
   const r=await gmGet('get_email_list','offset=0');
-  const list=r.list||[];
-  return list.map(m=>({id:m.mail_id,from:m.mail_from,subject:m.mail_subject,createdAt:m.mail_date,seen:!!parseInt(m.mail_read||0),intro:m.mail_excerpt||''}));
+  return (r.list||[]).map(m=>({id:m.mail_id,from:m.mail_from,subject:m.mail_subject,createdAt:m.mail_date,seen:!!parseInt(m.mail_read||0),intro:m.mail_excerpt||''}));
 }
 async function gmFull(id){
   const r=await gmGet('fetch_email','email_id='+encodeURIComponent(id));
@@ -181,21 +219,98 @@ async function gmFull(id){
   return{id:r.mail_id||id,from:r.mail_from,subject:r.mail_subject,createdAt:r.mail_date,text:isHtml?'':body,html:isHtml?body:''};
 }
 
-async function createAccount(localPart){if(provider==='guerrilla')return gmCreate(localPart);return mailtmCreate(localPart)}
+async function createAccount(localPart){
+  if(provider==='meowmail')return meowCreate(localPart);
+  if(provider==='guerrilla')return gmCreate(localPart);
+  return mailtmCreate(localPart);
+}
 async function createRandomEmail(){document.getElementById('emailAddress').textContent='Generando...';document.getElementById('btnNew').disabled=true;try{await createAccount(null)}catch(e){document.getElementById('emailAddress').textContent='Error';toast('❌ '+e.message)}finally{document.getElementById('btnNew').disabled=false}}
-async function createCustomEmail(){let name=document.getElementById('customName').value.trim().toLowerCase();if(name.indexOf('@')!==-1)name=name.split('@')[0];name=name.replace(/[^a-z0-9._-]/g,'');if(!name||name.length<3)return toast('Solo el nombre, mínimo 3 letras');document.getElementById('emailAddress').textContent='Generando...';try{if(provider==='mailtm'){const domain=document.getElementById('domainSelect').value;const old=domains.slice();domains=[domain];await mailtmCreate(name);domains=old}else{await gmCreate(name)}document.getElementById('customName').value=''}catch(e){document.getElementById('emailAddress').textContent='Error';toast('❌ '+e.message)}}
-async function deleteEmail(){if(!address)return;if(!confirm('¿Borrar este correo?'))return;if(provider==='mailtm'&&token&&accountId){try{await mailtmApi('DELETE','/accounts/'+accountId)}catch(e){}}token=null;accountId=null;address=null;messages=[];seenIds.clear();stopPolling();localStorage.removeItem(mailKey());document.getElementById('emailAddress').textContent='Sin correo';renderMessages();toast('Eliminado');setTimeout(()=>createRandomEmail(),400)}
-async function fetchMessages(){if(!token)return;try{const list=provider==='guerrilla'?await gmList():await mailtmList();const neu=list.filter(m=>!seenIds.has(String(m.id)));if(neu.length&&messages.length){toast('📨 '+neu.length+' nuevo(s)');if(Notification.permission==='granted')new Notification('Nuevo correo',{body:neu[0].subject||'Sin asunto'})}list.forEach(m=>seenIds.add(String(m.id)));messages=list;renderMessages()}catch(e){if(String(e.message).indexOf('401')!==-1){localStorage.removeItem(mailKey());stopPolling()}}}
-async function openMessage(id){try{const msg=provider==='guerrilla'?await gmFull(id):await mailtmFull(id);document.getElementById('modalSubject').textContent=msg.subject||'(Sin asunto)';const frm=typeof msg.from==='object'?(msg.from.address||msg.from.name):msg.from;document.getElementById('modalMeta').innerHTML='<strong>De:</strong> '+esc(frm||'Desconocido')+'<br><strong>Fecha:</strong> '+formatDate(msg.createdAt||'');let body=msg.text||'';if(!body&&msg.html){const tmp=document.createElement('div');tmp.innerHTML=Array.isArray(msg.html)?msg.html.join(''):msg.html;body=tmp.textContent||tmp.innerText||''}if(!body)body='(Sin contenido)';document.getElementById('modalBody').textContent=body;const otp=extractOTP((msg.subject||'')+' '+body),ob=document.getElementById('otpBox');if(otp){document.getElementById('otpCode').textContent=otp;ob.style.display='block'}else ob.style.display='none';document.getElementById('modal').classList.add('open');if(provider==='mailtm'){try{await mailtmApi('PATCH','/messages/'+id,{seen:true})}catch(e){}}}catch(e){toast('Error al abrir: '+e.message)}}
+async function createCustomEmail(){
+  let name=document.getElementById('customName').value.trim().toLowerCase();
+  if(name.indexOf('@')!==-1)name=name.split('@')[0];
+  name=name.replace(/[^a-z0-9._-]/g,'');
+  if(!name||name.length<3)return toast('Solo el nombre, mínimo 3 letras');
+  document.getElementById('emailAddress').textContent='Generando...';
+  try{
+    if(provider==='mailtm'){const domain=document.getElementById('domainSelect').value;const old=domains.slice();domains=[domain];await mailtmCreate(name);domains=old}
+    else if(provider==='meowmail'){const domain=document.getElementById('domainSelect').value;const old=domains.slice();domains=[domain];await meowCreate(name);domains=old}
+    else await gmCreate(name);
+    document.getElementById('customName').value='';
+  }catch(e){document.getElementById('emailAddress').textContent='Error';toast('❌ '+e.message)}
+}
+async function deleteEmail(){
+  if(!address)return;if(!confirm('¿Borrar este correo?'))return;
+  if(provider==='mailtm'&&token&&accountId){try{await mailtmApi('DELETE','/accounts/'+accountId)}catch(e){}}
+  token=null;accountId=null;address=null;messages=[];seenIds.clear();stopPolling();
+  localStorage.removeItem(mailKey());
+  document.getElementById('emailAddress').textContent='Sin correo';renderMessages();toast('Eliminado');
+  setTimeout(()=>createRandomEmail(),400);
+}
+async function fetchMessages(){
+  if(!address&&!token)return;
+  try{
+    let list;
+    if(provider==='meowmail')list=await meowList();
+    else if(provider==='guerrilla')list=await gmList();
+    else list=await mailtmList();
+    const neu=list.filter(m=>!seenIds.has(String(m.id)));
+    if(neu.length&&messages.length){toast('📨 '+neu.length+' nuevo(s)');if(Notification.permission==='granted')new Notification('Nuevo correo',{body:neu[0].subject||'Sin asunto'})}
+    list.forEach(m=>seenIds.add(String(m.id)));messages=list;renderMessages();
+  }catch(e){if(String(e.message).indexOf('401')!==-1){localStorage.removeItem(mailKey());stopPolling()}}
+}
+async function openMessage(id){
+  try{
+    let msg;
+    if(provider==='meowmail')msg=await meowFull(id);
+    else if(provider==='guerrilla')msg=await gmFull(id);
+    else msg=await mailtmFull(id);
+    document.getElementById('modalSubject').textContent=msg.subject||'(Sin asunto)';
+    const frm=typeof msg.from==='object'?(msg.from.address||msg.from.name):msg.from;
+    document.getElementById('modalMeta').innerHTML='<strong>De:</strong> '+esc(frm||'Desconocido')+'<br><strong>Fecha:</strong> '+formatDate(msg.createdAt||'');
+    let body=msg.text||'';
+    if(!body&&msg.html){const tmp=document.createElement('div');tmp.innerHTML=Array.isArray(msg.html)?msg.html.join(''):msg.html;body=tmp.textContent||tmp.innerText||''}
+    if(!body)body='(Sin contenido)';
+    document.getElementById('modalBody').textContent=body;
+    const otp=extractOTP((msg.subject||'')+' '+body),ob=document.getElementById('otpBox');
+    if(otp){document.getElementById('otpCode').textContent=otp;ob.style.display='block'}else ob.style.display='none';
+    document.getElementById('modal').classList.add('open');
+    if(provider==='mailtm'){try{await mailtmApi('PATCH','/messages/'+id,{seen:true})}catch(e){}}
+  }catch(e){toast('Error al abrir: '+e.message)}
+}
 function closeModal(e){if(e&&e.target!==document.getElementById('modal')&&e.type==='click')return;document.getElementById('modal').classList.remove('open')}
 function updateMailUI(){document.getElementById('emailAddress').textContent=address||'Sin correo';document.getElementById('ttlInfo').textContent=address?'Permanente en tu cuenta':'—';if(address&&address.indexOf('@')!==-1)document.getElementById('domainBadge').textContent=address.split('@')[1]}
-function renderMessages(){const c=document.getElementById('messages');if(!messages.length){c.innerHTML='<div class="empty"><div style="font-size:2.5rem;opacity:.4">📭</div><div>No hay mensajes todavía</div></div>';return}c.innerHTML=messages.map(m=>{const frm=typeof m.from==='object'?(m.from.address||m.from.name):m.from;return '<div class="msg '+(m.seen?'':'un')+'" onclick="openMessage(\''+m.id+'\')"><div class="mf">'+esc(frm||'Desconocido')+'</div><div class="ms">'+esc(m.subject||'(Sin asunto)')+'</div><div class="mp">'+esc(m.intro||'')+'</div><div class="mt">'+formatDate(m.createdAt||'')+'</div></div>'}).join('')}
+function renderMessages(){
+  const c=document.getElementById('messages');
+  if(!messages.length){c.innerHTML='<div class="empty"><div style="font-size:2.5rem;opacity:.4">📭</div><div>No hay mensajes todavía</div></div>';return}
+  c.innerHTML=messages.map(m=>{const frm=typeof m.from==='object'?(m.from.address||m.from.name):m.from;return '<div class="msg '+(m.seen?'':'un')+'" onclick="openMessage(\''+m.id+'\')"><div class="mf">'+esc(frm||'Desconocido')+'</div><div class="ms">'+esc(m.subject||'(Sin asunto)')+'</div><div class="mp">'+esc(m.intro||'')+'</div><div class="mt">'+formatDate(m.createdAt||'')+'</div></div>'}).join('');
+}
 function copyEmail(){if(!address)return;navigator.clipboard.writeText(address).then(()=>toast('📋 Copiado: '+address)).catch(()=>{const ta=document.createElement('textarea');ta.value=address;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 Copiado')})}
 function refreshInbox(){fetchMessages();toast('Actualizado')}
 function startPolling(){stopPolling();fetchMessages();pollInterval=setInterval(fetchMessages,4000);document.getElementById('statusDot').classList.add('live');document.getElementById('statusText').textContent='En vivo'}
 function stopPolling(){if(pollInterval)clearInterval(pollInterval);pollInterval=null;const d=document.getElementById('statusDot');if(d){d.classList.remove('live');document.getElementById('statusText').textContent='Detenido'}}
-async function restoreOrCreateMail(){const saved=localStorage.getItem(mailKey());if(saved){try{const data=JSON.parse(saved);if(data.address&&data.token){address=data.address;token=data.token;accountId=data.accountId;provider=data.provider||provider;document.getElementById('providerSelect').value=provider;updateMailUI();if(provider==='mailtm'){try{await mailtmLoadDomains()}catch(e){}}else{domains=GM_DOMAINS.slice();document.getElementById('domainSelect').innerHTML=domains.map(d=>'<option value="'+d+'">@'+d+'</option>').join('')}startPolling();return}}catch(e){}}try{await createAccount(null)}catch(e){document.getElementById('emailAddress').textContent='Error';toast('❌ '+e.message)}}
-function init(){if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();try{const sess=JSON.parse(localStorage.getItem(SS)||'null');if(sess&&sess.email){const user=getUsers().find(u=>u.email===sess.email);if(user){currentUser=user;enterApp();return}}}catch(e){}document.getElementById('appSection').classList.add('hidden');document.getElementById('authSection').classList.remove('hidden')}
+async function restoreOrCreateMail(){
+  const saved=localStorage.getItem(mailKey());
+  if(saved){
+    try{
+      const data=JSON.parse(saved);
+      if(data.address){
+        address=data.address;token=data.token;accountId=data.accountId;provider=data.provider||provider;
+        document.getElementById('providerSelect').value=provider;updateMailUI();
+        if(provider==='meowmail')await meowLoadDomains();
+        else if(provider==='mailtm'){try{await mailtmLoadDomains()}catch(e){}}
+        else{domains=GM_DOMAINS.slice();document.getElementById('domainSelect').innerHTML=domains.map(d=>'<option value="'+d+'">@'+d+'</option>').join('')}
+        startPolling();return;
+      }
+    }catch(e){}
+  }
+  try{await createAccount(null)}catch(e){document.getElementById('emailAddress').textContent='Error';toast('❌ '+e.message)}
+}
+function init(){
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+  try{const sess=JSON.parse(localStorage.getItem(SS)||'null');if(sess&&sess.email){const user=getUsers().find(u=>u.email===sess.email);if(user){currentUser=user;enterApp();return}}}catch(e){}
+  document.getElementById('appSection').classList.add('hidden');
+  document.getElementById('authSection').classList.remove('hidden');
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 init();
 </script>
