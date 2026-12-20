@@ -20,7 +20,6 @@ header{text-align:center;margin-bottom:16px}
 .bs{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
 .bd{background:transparent;color:var(--red);border:1px solid rgba(255,71,87,.3)}
 .bb{width:100%;justify-content:center}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .row input,.af input{flex:1;min-width:110px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-size:.88rem;outline:none}
 .af input{width:100%;margin-bottom:10px}
@@ -51,7 +50,7 @@ header{text-align:center;margin-bottom:16px}
 .dot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:p 1.5s infinite}
 @keyframes p{50%{opacity:.4}}
 .msgs{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
-.msg{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer}
+.msg{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;position:relative}
 .msg.un{border-left:3px solid var(--cyan)}
 .mf{font-size:.78rem;color:var(--dim)}.ms{font-weight:600;font-size:.9rem}.mp{font-size:.78rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt{font-size:.72rem;color:var(--dim);margin-top:4px}
 .empty{text-align:center;padding:28px 16px;color:var(--dim)}
@@ -62,18 +61,18 @@ header{text-align:center;margin-bottom:16px}
 .msub{font-size:1.1rem;font-weight:700}
 .mc{background:var(--bg3);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1rem}
 .mm{font-size:.82rem;color:var(--dim);margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.mb{font-size:.92rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.mb{font-size:.92rem;line-height:1.6;word-break:break-word}
 .otp{background:linear-gradient(135deg,rgba(0,255,157,.1),rgba(0,212,255,.1));border:1px solid rgba(0,255,157,.3);border-radius:10px;padding:12px;margin-bottom:12px;text-align:center}
 .otpl{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .otpc{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700;color:var(--green);letter-spacing:3px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg3);border:1px solid var(--cyan);padding:11px 20px;border-radius:10px;font-size:.88rem;z-index:200;opacity:0;transition:.3s;max-width:90%;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.linkbtn{display:block;background:linear-gradient(135deg,#00d4ff,#0099cc);color:#0a0e17;font-weight:700;text-decoration:none;padding:12px 14px;border-radius:10px;margin-bottom:8px;word-break:break-all;font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="container">
-<header><div class="logo">ULTIMATE<span>_TEMP</span></div><div class="sub">Varias bandejas · MeowMail · Guerrilla · Mail.tm</div></header>
-
+<header><div class="logo">ULTIMATE<span>_TEMP</span></div><div class="sub">Varias bandejas · Enlaces clicables · Borrar mensajes</div></header>
 <div id="authSection"><div class="card">
 <div class="tabs"><div class="tab on" data-tab="login" onclick="switchAuthTab('login')">Iniciar sesión</div><div class="tab" data-tab="register" onclick="switchAuthTab('register')">Registrarse</div></div>
 <div id="formError" class="fe"></div><div id="formSuccess" class="fs"></div>
@@ -82,7 +81,6 @@ header{text-align:center;margin-bottom:16px}
 <div class="as" id="screenForgot"><div class="af"><p style="font-size:.88rem;color:var(--dim);margin-bottom:12px">Escribe tu correo. Te daremos un código.</p><input type="email" id="forgotEmail" placeholder="Correo electrónico"/><button class="btn bp bb" onclick="doForgot()">Enviar código</button><div class="al" onclick="switchAuthTab('login')">← Volver</div></div></div>
 <div class="as" id="screenReset"><div class="af"><p style="font-size:.88rem;color:var(--dim);margin-bottom:12px">Código y nueva contraseña.</p><input type="text" id="resetCode" placeholder="Código"/><input type="password" id="resetPassword" placeholder="Nueva contraseña"/><input type="password" id="resetPassword2" placeholder="Repetir"/><button class="btn bp bb" onclick="doReset()">Cambiar contraseña</button><div class="al" onclick="switchAuthTab('login')">← Volver</div></div></div>
 </div></div>
-
 <div id="appSection" class="hidden">
 <div class="ubar">
 <span id="userName">Usuario</span>
@@ -93,7 +91,6 @@ header{text-align:center;margin-bottom:16px}
 </select>
 <button class="btn bs" style="padding:6px 12px;font-size:.78rem" onclick="doLogout()">Salir</button>
 </div>
-
 <div class="card">
 <div class="ct" style="display:flex;justify-content:space-between;align-items:center">
 <span>Mis correos</span>
@@ -106,13 +103,12 @@ header{text-align:center;margin-bottom:16px}
 <button class="btn bs" onclick="createCustomEmail()">Crear</button>
 </div>
 </div>
-
 <div class="card">
 <div class="ih">
 <div class="ct" style="margin:0" id="inboxTitle">Bandeja</div>
 <div class="st"><div class="dot live" id="statusDot"></div><span id="statusText">En vivo</span>
 <button class="btn bs" style="padding:4px 10px;font-size:.72rem;margin-left:8px" onclick="refreshInbox()">Actualizar</button>
-<button class="btn bd" style="padding:4px 10px;font-size:.72rem" onclick="deleteActive()">Borrar</button>
+<button class="btn bd" style="padding:4px 10px;font-size:.72rem" onclick="deleteActive()">Borrar correo</button>
 </div>
 </div>
 <div style="margin-bottom:8px"><span class="badge" id="domainBadge">—</span>
@@ -122,7 +118,6 @@ header{text-align:center;margin-bottom:16px}
 </div>
 </div>
 </div>
-
 <div class="mo" id="modal" onclick="closeModal(event)"><div class="md" onclick="event.stopPropagation()">
 <div class="mh"><div class="msub" id="modalSubject"></div><button class="mc" onclick="closeModal()">✕</button></div>
 <div class="mm" id="modalMeta"></div>
@@ -130,7 +125,6 @@ header{text-align:center;margin-bottom:16px}
 <div class="mb" id="modalBody"></div>
 </div></div>
 <div class="toast" id="toast"></div>
-
 <script>
 const SU='utm_users',SS='utm_session',SR='utm_reset',MB='utm_mailboxes';
 (function(){[['utm_users_v5','utm_users'],['utm_session_v5','utm_session'],['utm_users_v4','utm_users'],['utm_session_v4','utm_session']].forEach(function(p){if(!localStorage.getItem(p[1])&&localStorage.getItem(p[0]))localStorage.setItem(p[1],localStorage.getItem(p[0]))})})();
@@ -151,14 +145,14 @@ function saveBoxes(){var all={};try{all=JSON.parse(localStorage.getItem(MB)||'{}
 function active(){return mailboxes.find(function(m){return m.id===activeId})||null}
 function extractOTP(t){if(!t)return null;var ps=[/\b(\d{6})\b/,/code[:\s]+(\d{4,8})/i,/otp[:\s]+(\d{4,8})/i,/código[:\s]+(\d{4,8})/i,/\b(\d{4,8})\b/],i,m;for(i=0;i<ps.length;i++){m=t.match(ps[i]);if(m)return m[1]}return null}
 function formatDate(iso){try{var d=new Date(iso);if(isNaN(d))return String(iso||'');return d.toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return iso||''}}
-function esc(s){if(!s)return'';return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"')}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function switchAuthTab(tab){clearFormMsg();document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.tab===tab)});document.querySelectorAll('.as').forEach(function(s){s.classList.remove('active')});var map={login:'screenLogin',register:'screenRegister',forgot:'screenForgot',reset:'screenReset'};document.getElementById(map[tab]||'screenLogin').classList.add('active');if(tab==='forgot'||tab==='reset')document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')})}
 function doRegister(){clearFormMsg();var name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim().toLowerCase(),pass=document.getElementById('regPassword').value,pass2=document.getElementById('regPassword2').value;if(!name||name.length<2)return showError('Nombre inválido');if(!email||email.indexOf('@')===-1)return showError('Correo no válido');if(pass.length<6)return showError('Mínimo 6 caracteres');if(pass!==pass2)return showError('No coinciden');var users=getUsers();if(users.find(function(u){return u.email===email}))return showError('Ya registrado');var user={id:rand(12),name:name,email:email,pass:hashPass(pass),created:Date.now()};users.push(user);saveUsers(users);currentUser=user;saveSession(user);showSuccess('Cuenta creada');setTimeout(enterApp,500)}
 function doLogin(){clearFormMsg();var email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPassword').value;if(!email||!pass)return showError('Completa los campos');var user=getUsers().find(function(u){return u.email===email&&u.pass===hashPass(pass)});if(!user)return showError('Correo o contraseña incorrectos');currentUser=user;saveSession(user);enterApp()}
 function doForgot(){clearFormMsg();var email=document.getElementById('forgotEmail').value.trim().toLowerCase();if(!email)return showError('Escribe tu correo');if(!getUsers().find(function(u){return u.email===email}))return showError('No existe esa cuenta');var code=String(Math.floor(100000+Math.random()*900000));localStorage.setItem(SR,JSON.stringify({email:email,code:code,exp:Date.now()+15*60*1000}));showSuccess('Código: '+code+' (15 min)');setTimeout(function(){switchAuthTab('reset')},1200)}
 function doReset(){clearFormMsg();var code=document.getElementById('resetCode').value.trim(),pass=document.getElementById('resetPassword').value,pass2=document.getElementById('resetPassword2').value;if(!code)return showError('Escribe el código');if(pass.length<6)return showError('Mínimo 6');if(pass!==pass2)return showError('No coinciden');var data;try{data=JSON.parse(localStorage.getItem(SR)||'{}')}catch(e){data={}}if(data.code!==code)return showError('Código incorrecto');if(Date.now()>data.exp)return showError('Expirado');var users=getUsers(),idx=users.findIndex(function(u){return u.email===data.email});if(idx<0)return showError('No encontrado');users[idx].pass=hashPass(pass);saveUsers(users);localStorage.removeItem(SR);showSuccess('Actualizada');setTimeout(function(){switchAuthTab('login')},1000)}
 function doLogout(){if(!confirm('¿Cerrar sesión?'))return;currentUser=null;localStorage.removeItem(SS);stopPolling();document.getElementById('appSection').classList.add('hidden');document.getElementById('authSection').classList.remove('hidden');switchAuthTab('login')}
-function enterApp(){document.getElementById('authSection').classList.add('hidden');document.getElementById('appSection').classList.remove('hidden');document.getElementById('userName').textContent=(currentUser&&(currentUser.name||currentUser.email))||'Usuario';if(currentUser)saveSession(currentUser);provider=document.getElementById('providerSelect').value||'meowmail';loadBoxes();renderMboxList();loadDomainsForProvider();if(mailboxes.length){selectBox(mailboxes[0].id)}else{createRandomEmail()}}
+function enterApp(){document.getElementById('authSection').classList.add('hidden');document.getElementById('appSection').classList.remove('hidden');document.getElementById('userName').textContent=(currentUser&&(currentUser.name||currentUser.email))||'Usuario';if(currentUser)saveSession(currentUser);provider=document.getElementById('providerSelect').value||'meowmail';loadBoxes();renderMboxList();loadDomainsForProvider();if(mailboxes.length)selectBox(mailboxes[0].id);else createRandomEmail()}
 function renderMboxList(){var el=document.getElementById('mboxList');if(!mailboxes.length){el.innerHTML='<div class="empty">No hay correos aún. Pulsa + Nuevo</div>';return}el.innerHTML=mailboxes.map(function(m){return '<div class="mbox '+(m.id===activeId?'active':'')+'" onclick="selectBox(\''+m.id+'\')"><div class="mbox-av">📧</div><div class="mbox-info"><div class="mbox-addr">'+esc(m.address)+'</div><div class="mbox-meta">'+(m.count||0)+' mensajes · '+esc(m.provider)+' · '+formatDate(m.created)+'</div></div><div class="mbox-dot"></div></div>'}).join('')}
 function selectBox(id){var box=mailboxes.find(function(m){return m.id===id});if(!box)return;activeId=id;provider=box.provider;document.getElementById('providerSelect').value=provider;document.getElementById('domainBadge').textContent=box.address.split('@')[1]||box.provider;document.getElementById('inboxTitle').textContent=box.address;messages=[];seenIds=new Set();renderMboxList();renderMessages();startPolling()}
 function addBox(box){mailboxes=mailboxes.filter(function(m){return m.address!==box.address});box.id=box.id||rand(12);box.created=box.created||Date.now();box.count=box.count||0;mailboxes.unshift(box);saveBoxes();activeId=box.id;renderMboxList();document.getElementById('domainBadge').textContent=box.address.split('@')[1]||'';document.getElementById('inboxTitle').textContent=box.address;messages=[];seenIds=new Set();startPolling()}
@@ -179,9 +173,11 @@ async function loadDomainsForProvider(){if(provider==='guerrilla'){domains=GM_DO
 async function createRandomEmail(){var btn=document.getElementById('btnNew');if(btn)btn.disabled=true;try{provider=document.getElementById('providerSelect').value;if(provider==='meowmail')await meowCreate(null);else if(provider==='guerrilla')await gmCreate(null);else await mailtmCreate(null)}catch(e){toast('❌ '+e.message)}finally{if(btn)btn.disabled=false}}
 async function createCustomEmail(){var name=document.getElementById('customName').value.trim().toLowerCase();if(name.indexOf('@')!==-1)name=name.split('@')[0];name=name.replace(/[^a-z0-9._-]/g,'');if(!name||name.length<3)return toast('Mínimo 3 letras');var domain=document.getElementById('domainSelect').value;provider=document.getElementById('providerSelect').value;try{if(provider==='meowmail'||provider==='mailtm'){var old=domains.slice();domains=[domain];if(provider==='meowmail')await meowCreate(name);else await mailtmCreate(name);domains=old}else await gmCreate(name);document.getElementById('customName').value=''}catch(e){toast('❌ '+e.message)}}
 async function fetchMessages(){var box=active();if(!box)return;try{var list=[];if(box.provider==='meowmail')list=await meowList(box);else if(box.provider==='guerrilla')list=await gmList(box);else list=await mailtmList(box);var neu=list.filter(function(m){return !seenIds.has(String(m.id))});if(neu.length&&messages.length)toast('📨 '+neu.length+' nuevo(s)');list.forEach(function(m){seenIds.add(String(m.id))});messages=list;box.count=list.length;saveBoxes();renderMboxList();renderMessages()}catch(e){console.warn(e)}}
-async function openMessage(id){var box=active();if(!box)return;try{var msg;if(box.provider==='meowmail')msg=await meowFull(id);else if(box.provider==='guerrilla')msg=await gmFull(box,id);else msg=await mailtmFull(box,id);document.getElementById('modalSubject').textContent=msg.subject||'(Sin asunto)';var frm=typeof msg.from==='object'?(msg.from.address||msg.from.name):msg.from;document.getElementById('modalMeta').innerHTML='<strong>De:</strong> '+esc(frm||'?')+'<br><strong>Fecha:</strong> '+formatDate(msg.createdAt||'');var body=msg.text||'';if(!body&&msg.html){var tmp=document.createElement('div');tmp.innerHTML=Array.isArray(msg.html)?msg.html.join(''):msg.html;body=tmp.textContent||''}if(!body)body='(Sin contenido)';document.getElementById('modalBody').textContent=body;var otp=extractOTP((msg.subject||'')+' '+body);var ob=document.getElementById('otpBox');if(otp){document.getElementById('otpCode').textContent=otp;ob.style.display='block'}else ob.style.display='none';document.getElementById('modal').classList.add('open');if(box.provider==='mailtm'){try{await mailtmApi('PATCH','/messages/'+id,{seen:true},box.token)}catch(e){}}}catch(e){toast('Error: '+e.message)}}
+function extractLinks(html,text){var links=[],seen={};function add(u){if(!u||seen[u])return;if(!/^https?:\/\//i.test(u))return;seen[u]=1;links.push(u)}if(html){var tmp=document.createElement('div');tmp.innerHTML=Array.isArray(html)?html.join(''):html;var as=tmp.querySelectorAll('a[href]');for(var i=0;i<as.length;i++)add(as[i].getAttribute('href'));var raw=Array.isArray(html)?html.join(''):String(html);var re=/https?:\/\/[^\s"'<>]+/gi,m;while((m=re.exec(raw)))add(m[0].replace(/[.,);]+$/,''))}if(text){var re2=/https?:\/\/[^\s"'<>]+/gi,m2;while((m2=re2.exec(text)))add(m2[0].replace(/[.,);]+$/,''))}return links}
+async function openMessage(id){var box=active();if(!box)return;try{var msg;if(box.provider==='meowmail')msg=await meowFull(id);else if(box.provider==='guerrilla')msg=await gmFull(box,id);else msg=await mailtmFull(box,id);document.getElementById('modalSubject').textContent=msg.subject||'(Sin asunto)';var frm=typeof msg.from==='object'?(msg.from.address||msg.from.name):msg.from;document.getElementById('modalMeta').innerHTML='<strong>De:</strong> '+esc(frm||'?')+'<br><strong>Fecha:</strong> '+formatDate(msg.createdAt||'');var htmlPart=msg.html||'';var body=msg.text||'';if(!body&&htmlPart){var tmp=document.createElement('div');tmp.innerHTML=Array.isArray(htmlPart)?htmlPart.join(''):htmlPart;body=tmp.textContent||tmp.innerText||''}if(!body)body='(Sin contenido)';var links=extractLinks(htmlPart,body);var linksHtml='';if(links.length){linksHtml='<div style="margin-bottom:14px"><div style="font-size:.72rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Enlaces (toca para abrir)</div>';for(var i=0;i<links.length;i++){var u=links[i];var short=u.length>70?u.slice(0,67)+'...':u;linksHtml+='<a class="linkbtn" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">🔗 Abrir enlace</a>';linksHtml+='<div style="font-size:.72rem;color:var(--dim);margin:-4px 0 10px;word-break:break-all">'+esc(short)+' <button class="btn bs" style="padding:2px 8px;font-size:.7rem" onclick="navigator.clipboard.writeText(\''+u.replace(/'/g,"\\'")+ '\');toast(\'Enlace copiado\')">Copiar</button></div>'}linksHtml+='</div>'}document.getElementById('modalBody').innerHTML=linksHtml+'<div style="white-space:pre-wrap;word-break:break-word">'+esc(body)+'</div><div style="margin-top:16px"><button class="btn bd" onclick="deleteMessage(\''+String(id).replace(/'/g,"\\'")+'\')">🗑 Borrar este mensaje</button></div>';var otp=extractOTP((msg.subject||'')+' '+body+' '+links.join(' '));var ob=document.getElementById('otpBox');if(otp){document.getElementById('otpCode').textContent=otp;ob.style.display='block'}else ob.style.display='none';document.getElementById('modal').classList.add('open');if(box.provider==='mailtm'){try{await mailtmApi('PATCH','/messages/'+id,{seen:true},box.token)}catch(e){}}}catch(e){toast('Error: '+e.message)}}
+async function deleteMessage(id){if(!confirm('¿Borrar este mensaje?'))return;var box=active();if(box&&box.provider==='mailtm'&&box.token){try{await mailtmApi('DELETE','/messages/'+id,null,box.token)}catch(e){}}messages=messages.filter(function(m){return String(m.id)!==String(id)});if(box){box.count=messages.length;saveBoxes();renderMboxList()}renderMessages();closeModal();toast('Mensaje borrado')}
 function closeModal(e){if(e&&e.target!==document.getElementById('modal')&&e.type==='click')return;document.getElementById('modal').classList.remove('open')}
-function renderMessages(){var c=document.getElementById('messages');if(!messages.length){c.innerHTML='<div class="empty"><div style="font-size:2rem;opacity:.4">📭</div><div>No hay mensajes todavía</div></div>';return}c.innerHTML=messages.map(function(m){var frm=typeof m.from==='object'?(m.from.address||m.from.name):m.from;return '<div class="msg '+(m.seen?'':'un')+'" onclick="openMessage(\''+m.id+'\')"><div class="mf">'+esc(frm||'?')+'</div><div class="ms">'+esc(m.subject||'(Sin asunto)')+'</div><div class="mp">'+esc(m.intro||'')+'</div><div class="mt">'+formatDate(m.createdAt||'')+'</div></div>'}).join('')}
+function renderMessages(){var c=document.getElementById('messages');if(!messages.length){c.innerHTML='<div class="empty"><div style="font-size:2rem;opacity:.4">📭</div><div>No hay mensajes todavía</div></div>';return}c.innerHTML=messages.map(function(m){var frm=typeof m.from==='object'?(m.from.address||m.from.name):m.from;var mid=String(m.id).replace(/'/g,"\\'");return '<div class="msg '+(m.seen?'':'un')+'"><div onclick="openMessage(\''+mid+'\')"><div class="mf">'+esc(frm||'?')+'</div><div class="ms">'+esc(m.subject||'(Sin asunto)')+'</div><div class="mp">'+esc(m.intro||'')+'</div><div class="mt">'+formatDate(m.createdAt||'')+'</div></div><button class="btn bd" style="position:absolute;top:8px;right:8px;padding:4px 8px;font-size:.7rem" onclick="event.stopPropagation();deleteMessage(\''+mid+'\')">🗑</button></div>'}).join('')}
 function copyEmail(){var box=active();if(!box)return;navigator.clipboard.writeText(box.address).then(function(){toast('📋 '+box.address)}).catch(function(){var ta=document.createElement('textarea');ta.value=box.address;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 Copiado')})}
 function refreshInbox(){fetchMessages();toast('Actualizado')}
 function deleteActive(){var box=active();if(!box)return;if(!confirm('¿Borrar '+box.address+'?'))return;mailboxes=mailboxes.filter(function(m){return m.id!==box.id});saveBoxes();stopPolling();if(mailboxes.length)selectBox(mailboxes[0].id);else{activeId=null;messages=[];renderMboxList();renderMessages();document.getElementById('inboxTitle').textContent='Bandeja'}toast('Eliminado')}
